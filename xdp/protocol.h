@@ -31,7 +31,8 @@
 #define HANDSHAKE_HOSTLEN_MAX MAX_VARINT_BYTES
 
 #define HANDSHAKE_HOST_DATA_MIN (0)
-#define HANDSHAKE_HOST_DATA_MAX (255 * UTF8_MAX_BYTES)
+#define HANDSHAKE_HOST_DATA_MAX_LEGACY (255 * UTF8_MAX_BYTES)
+#define HANDSHAKE_HOST_DATA_MAX (1024 * UTF8_MAX_BYTES) // extended in 26.4 (778)
 
 #define HANDSHAKE_PORT_LEN (2)
 
@@ -93,9 +94,14 @@ static __always_inline __s32 inspect_handshake(const __u8 *cursor, const __u8 *p
     READ_VARINT_OR_RETURN(varint, cursor, payload_end, data_end, MAX_VARINT_BYTES);
     *protocol_version = varint.value;
 
-    // host length, then skip the host data
+    // host length, then skip the host data (255 chars before 26.4 / 778, 1024 chars since 778)
+    __s32 max_host_len = HANDSHAKE_HOST_DATA_MAX_LEGACY;
+    if (*protocol_version >= 778)
+    {
+        max_host_len = HANDSHAKE_HOST_DATA_MAX;
+    }
     READ_VARINT_OR_RETURN(varint, cursor, payload_end, data_end, VARINT_SIZE(HANDSHAKE_HOST_DATA_MAX));
-    ASSERT_IN_RANGE_OR_RETURN(varint.value, HANDSHAKE_HOST_DATA_MIN, HANDSHAKE_HOST_DATA_MAX);
+    ASSERT_IN_RANGE_OR_RETURN(varint.value, HANDSHAKE_HOST_DATA_MIN, max_host_len);
     SKIP_OR_RETURN(cursor, varint.value, payload_end, data_end);
 
     // server port
