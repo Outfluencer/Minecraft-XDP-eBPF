@@ -1,6 +1,7 @@
 [package]
 name = "xdp-loader"
-version = "3.0.14"
+# never bumped: a build identifies itself by its git commit, see build.rs
+version = "0.0.0"
 edition = "2024"
 
 # userspace loader lives in loader/ instead of the default src/

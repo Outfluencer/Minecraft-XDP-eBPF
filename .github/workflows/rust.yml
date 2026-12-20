@@ -1,7 +1,9 @@
 name: Rust
 on:
-  # releases (incl. tests + build) for main are handled by release.yml;
-  # this workflow is the CI signal for pull requests
+  # release.yml only runs weekly, so this workflow is the CI signal
+  # for pushes to main as well as for pull requests
+  push:
+    branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
 permissions:

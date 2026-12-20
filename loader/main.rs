@@ -57,7 +57,7 @@ fn parse_args() -> Args {
                 std::process::exit(0);
             }
             "-V" | "--version" => {
-                println!("xdp-loader {}", env!("CARGO_PKG_VERSION"));
+                println!("xdp-loader {}", env!("XDP_LOADER_COMMIT"));
                 std::process::exit(0);
             }
             "--license" => args.license = true,
@@ -100,8 +100,8 @@ fn main() {
 
     logging::init(&config.logging).expect("Failed to setup logger");
     info!(
-        "Loading minecraft xdp filter v{} by Outfluencer...",
-        env!("CARGO_PKG_VERSION")
+        "Loading minecraft xdp filter (commit {}) by Outfluencer...",
+        env!("XDP_LOADER_COMMIT")
     );
     info!("Loaded configuration: {config:?}");
 
