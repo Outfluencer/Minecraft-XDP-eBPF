@@ -31,11 +31,11 @@ Then just run the executable in sudo mode or via root
   ```
   If software-properties-common was not found remove it from the command.
 - **LLVM/Clang Toolchain**:
-  The build requires a recent LLVM version (CI uses LLVM 21).
+  The build requires a recent LLVM version (CI uses LLVM 23).
   ```bash
   wget https://apt.llvm.org/llvm.sh
   chmod +x llvm.sh
-  sudo ./llvm.sh 21 all
+  sudo ./llvm.sh 23 all
   ```
 
 ### Build & Run
