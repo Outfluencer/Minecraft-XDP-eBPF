@@ -72,7 +72,7 @@ static __u32 write_varint(__u8 *out, __s32 value)
 
 struct buf
 {
-    __u8 b[2048];
+    __u8 b[4096];
     __u32 n;
 };
 
@@ -476,19 +476,29 @@ static void test_handshake_rejects_malformed(void)
     const __u8 len_too_small[] = {0x03, 0x00, 0x00};
     CHECK(run_handshake(len_too_small, 3, NULL, NULL) == STATE_INVALID);
 
-    // length field above the maximum (787)
+    // length field above the maximum (3094)
     struct buf len_too_big = {{0}, 0};
-    put_varint(&len_too_big, 788);
+    put_varint(&len_too_big, 3095);
     put_fill(&len_too_big, 0x00, 8);
     CHECK(run_handshake(len_too_big.b, len_too_big.n, NULL, NULL) == STATE_INVALID);
 
-    // host longer than the protocol allows (255 * 3 = 765)
+    // host longer than the protocol allows before 26.4 (255 * 3 = 765)
     struct buf host_too_long = build_handshake(763, 766, 1);
     CHECK(run_handshake(host_too_long.b, host_too_long.n, NULL, NULL) == STATE_INVALID);
 
-    // the longest legal host must still parse
+    // longest legal host before 26.4 must parse
     struct buf host_max = build_handshake(763, 765, 1);
     CHECK(run_handshake(host_max.b, host_max.n, NULL, NULL) == AWAIT_STATUS_REQUEST);
+
+    // host limit extended to 1024 * 3 = 3072 in 26.4 (778) and 26.4.1 (779)
+    struct buf host_26_4_max = build_handshake(778, 3072, 1);
+    CHECK(run_handshake(host_26_4_max.b, host_26_4_max.n, NULL, NULL) == AWAIT_STATUS_REQUEST);
+    struct buf host_26_4_1_max = build_handshake(779, 3072, 1);
+    CHECK(run_handshake(host_26_4_1_max.b, host_26_4_1_max.n, NULL, NULL) == AWAIT_STATUS_REQUEST);
+    struct buf host_26_4_too_long = build_handshake(778, 3073, 1);
+    CHECK(run_handshake(host_26_4_too_long.b, host_26_4_too_long.n, NULL, NULL) == STATE_INVALID);
+    struct buf host_777_too_long = build_handshake(777, 766, 1);
+    CHECK(run_handshake(host_777_too_long.b, host_777_too_long.n, NULL, NULL) == STATE_INVALID);
 
     // empty host is allowed by the protocol bounds
     struct buf host_empty = build_handshake(763, 0, 1);
