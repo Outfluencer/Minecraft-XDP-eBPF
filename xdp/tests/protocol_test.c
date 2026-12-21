@@ -129,8 +129,8 @@ static __u8 *heap_copy(const __u8 *bytes, __u32 len, __u32 slack)
 static struct varint_value run_varint_slack(const __u8 *bytes, __u32 payload_len, __u32 slack, __u8 max_size)
 {
     __u8 *heap = heap_copy(bytes, payload_len, slack);
-    const struct varint_value v =
-        read_varint_sized(heap, heap + payload_len, max_size, heap + payload_len + slack);
+    struct varint_value v;
+    v.bytes = read_varint_sized(heap, heap + payload_len, max_size, heap + payload_len + slack, &v.value);
     free(heap);
     return v;
 }
